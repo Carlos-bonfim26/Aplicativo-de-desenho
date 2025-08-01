@@ -1,0 +1,126 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+body {
+  background: linear-gradient(160deg, #17b0ed 60%, #043576) no-repeat;
+}
+.container {
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.container-draiwing {
+  display: flex;
+  gap: 1rem;
+}
+.config,
+.canvas {
+  background-color: #fff;
+  border-radius: 0.5rem;
+  height: 80dvh;
+  box-shadow: 0.3rem 0.3rem 0.5rem rgba(0, 0, 0, 0.2);
+}
+.config {
+  display: flex;
+  flex-direction: column;
+ justify-content: center;
+  min-width: 20dvw;
+  gap: 1rem;
+  padding: 0.3rem;
+}
+.canvas {
+  min-width: 60dvw;
+}
+.tittle {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.options {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: start;
+  justify-content: left;
+}
+.buttons {
+  display: flex;
+  gap: 0.8rem;
+  flex-direction: column;
+}
+.buttons button {
+  max-width: 100%;
+  height: 2.5rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0.5rem 0.3rem 0.4rem rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 0.3rem;
+  transition: 0.3s ease-in;
+  font-size: 1rem;
+}
+.buttons button:first-child {
+  background-color: transparent;
+  border: 0.1 solid #000;
+}
+.buttons button:last-child {
+  background-color: #17b0ed;
+  color: #fff;
+  border: none;
+}
+.buttons button:first-child:hover {
+  background-color: #cdcdcd;
+}
+.buttons button:last-child:hover {
+  background-color: #043576;
+}
+.colors .options {
+  flex-direction: row;
+  gap: 0.5rem;
+}
+.colors .options .option {
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  transition: 0.3s ease-in;
+}
+.colors .options .option:first-child {
+  background-color: #fff;
+  border: solid black 0.1rem;
+  box-sizing: border-box;
+}
+.colors .options .option:nth-child(2){
+  background-color: #000;
+}
+.colors .options .option:nth-child(3){
+  background-color: red;
+}
+.colors .options .option:nth-child(4){
+  background-color: green;
+}
+.colors .options .option:last-child {
+  background-color: #17b0ed;
+}
+.colors .options .option:hover{
+  scale: 1.2;
+}
+@media (max-width: 940px) {
+  .config,
+  .canvas {
+    min-height: 60dvh;
+  }
+  .canvas {
+    min-width: 70dvw;
+  }
+  .options {
+    transform: translateX(-10%);
+  }
+}
