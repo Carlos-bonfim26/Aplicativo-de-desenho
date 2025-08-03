@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import './App.css'
-import DraiwingCanvas from './components/Draiwig-canvas'
+import DrawingCanvas from './components/DrawingCanvas'
 function App() {
  
 
   return (
    <div className="container">
-    <DraiwingCanvas/>
+    <DrawingCanvas/>
    </div>
   )
 }
