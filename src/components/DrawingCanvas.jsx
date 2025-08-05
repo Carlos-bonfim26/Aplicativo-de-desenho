@@ -17,6 +17,8 @@ const DrawingCanvas = () => {
   const [prevMouseX, setPrevMouseX] = useState(0);
   const [prevMouseY, setPrevMouseY] = useState(0);
   const [isChecked, setIsChecked] = useState(false);
+  const [canvas, setCanvas] = useState();
+  const [ctx, setCtx] = useState();
   const toolsRef = useRef(null);
   let brushWidth = 5;
 
@@ -31,15 +33,10 @@ const DrawingCanvas = () => {
     }
   }, []);
   const drawClean = () => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
   const drawRect = (e) => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-
     const currentX = e.nativeEvent.offsetX;
     const currentY = e.nativeEvent.offsetY;
 
@@ -51,9 +48,18 @@ const DrawingCanvas = () => {
       ctx.fillRect(prevMouseX, prevMouseY, width, height);
     }
   };
+  const drawCircle = (e) => {
+    ctx.beginPath();
+    let radius = Math.sqrt(
+      Math.pow(prevMouseX - e.nativeEvent.offsetX, 2) +
+        Math.pow(prevMouseY - e.nativeEvent.offsetY, 2)
+    );
+    ctx.arc(prevMouseX, prevMouseY, radius, 0, 2 * Math.PI);
+    isChecked ? ctx.fill() : ctx.stroke();
+  };
   const startDraw = (e) => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    setCanvas(canvasRef.current);
+    setCtx(canvas?.getContext("2d"));
     setIsDrawing(true);
     setPrevMouseX(e.nativeEvent.offsetX);
     setPrevMouseY(e.nativeEvent.offsetY);
@@ -63,17 +69,21 @@ const DrawingCanvas = () => {
   };
   const drawing = (e) => {
     if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
     ctx.putImageData(snapshot, 0, 0);
     if (!ctx) return;
-    if (selectedTool === "brush") {
-      //desenha a codernada do mouse
-      ctx.lineTo(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
-      //finaliza o traço
-      ctx.stroke();
-    } else if (selectedTool === "rectangle") {
-      drawRect(e);
+    switch (selectedTool) {
+      case "brush":
+        //desenha a codernada do mouse
+        ctx.lineTo(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
+        //finaliza o traço
+        ctx.stroke();
+        break;
+      case "rectangle":
+        drawRect(e);
+        break;
+      case "circle":
+        drawCircle(e);
+        break;
     }
   };
   useEffect(() => {
