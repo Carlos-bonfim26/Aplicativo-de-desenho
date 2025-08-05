@@ -13,6 +13,7 @@ const DrawingCanvas = () => {
   const [isDrawing, setIsDrawing] = useState(false);
   const canvasRef = useRef(null);
   const [selectedTool, setSelectedTool] = useState("brush");
+  const [color, setColor] = useState("#000");
   const [snapshot, setSnapshot] = useState(0);
   const [prevMouseX, setPrevMouseX] = useState(0);
   const [prevMouseY, setPrevMouseY] = useState(0);
@@ -20,8 +21,15 @@ const DrawingCanvas = () => {
   const [canvas, setCanvas] = useState();
   const [ctx, setCtx] = useState();
   const toolsRef = useRef(null);
-  let brushWidth = 5;
+  const colorsRef = useRef(null);
+  const [brushWidth, setBrushWidth] = useState(5);
 
+  const setCanvasBackground = () => {
+    if (!ctx || !canvas) return;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = color;
+  };
   const handleCheckedBoxChange = (e) => {
     setIsChecked(e.target.checked);
   };
@@ -32,9 +40,16 @@ const DrawingCanvas = () => {
       canvas.height = canvas.offsetHeight;
     }
   }, []);
+  // seta o valor do fundo do background
+  useEffect(() => {
+    if (ctx && canvas) {
+      setCanvasBackground();
+    }
+  }, [ctx, canvas]);
   const drawClean = () => {
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setCanvasBackground();
   };
   const drawRect = (e) => {
     const currentX = e.nativeEvent.offsetX;
@@ -42,6 +57,7 @@ const DrawingCanvas = () => {
 
     const width = currentX - prevMouseX;
     const height = currentY - prevMouseY;
+    //se ele vem preenchido ou só a borda
     if (!isChecked) {
       ctx.strokeRect(prevMouseX, prevMouseY, width, height);
     } else {
@@ -55,24 +71,60 @@ const DrawingCanvas = () => {
         Math.pow(prevMouseY - e.nativeEvent.offsetY, 2)
     );
     ctx.arc(prevMouseX, prevMouseY, radius, 0, 2 * Math.PI);
-    isChecked ? ctx.fill() : ctx.stroke();
+    isChecked ? ctx.fill() : ctx.stroke(); //se ele vem preenchido ou só a borda
+  };
+  const drawTriangle = (e) => {
+    if (!ctx) return;
+
+    const mouseX = e.nativeEvent.offsetX;
+    const mouseY = e.nativeEvent.offsetY;
+
+    // Base do triângulo: do ponto inicial até o ponto atual do mouse
+    const baseX1 = prevMouseX;
+    const baseY1 = prevMouseY;
+
+    const baseX2 = mouseX;
+    const baseY2 = mouseY;
+
+    // Cálculo do topo (meio da base horizontal, altura invertida)
+    const topX = (baseX1 + baseX2) / 2;
+    const topY = baseY1 - Math.abs(baseY2 - baseY1); // Inverte a altura para subir
+
+    ctx.beginPath();
+    ctx.moveTo(baseX1, baseY1); // primeiro ponto da base
+    ctx.lineTo(baseX2, baseY2); // segundo ponto da base
+    ctx.lineTo(topX, topY); // topo do triângulo
+    ctx.closePath();
+
+    isChecked ? ctx.fill() : ctx.stroke(); //se ele vem preenchido ou só a borda
   };
   const startDraw = (e) => {
-    setCanvas(canvasRef.current);
-    setCtx(canvas?.getContext("2d"));
+    //salva o contexto da tela
+    const canvasElement = canvasRef.current;
+    const context = canvasElement.getContext("2d");
+    setCanvas(canvasElement);
+    setCtx(context);
+    //verifica se o contexto já teve retorno
+    if (!canvas || !ctx) return;
     setIsDrawing(true);
     setPrevMouseX(e.nativeEvent.offsetX);
     setPrevMouseY(e.nativeEvent.offsetY);
-    ctx.beginPath();
-    ctx.lineWidth = brushWidth;
-    setSnapshot(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    context.beginPath();
+    context.lineWidth = brushWidth;
+    context.strokeStyle = color; //passando a cor para as linhas
+    context.fillStyle = color; //passando a cor para o preenchimento
+    setSnapshot(context.getImageData(0, 0, canvas.width, canvas.height));
   };
   const drawing = (e) => {
-    if (!isDrawing) return;
+    if (!isDrawing || !ctx || !snapshot) return;
     ctx.putImageData(snapshot, 0, 0);
     if (!ctx) return;
     switch (selectedTool) {
+      //gambiarra, primeiro ele vê um caso e depois o outro, independente de qual for irá entrar aqui
       case "brush":
+      case "eraser":
+        //define se vai pintar ou vai "apagar"
+        ctx.strokeStyle = selectedTool === "eraser" ? "#fff" : color;
         //desenha a codernada do mouse
         ctx.lineTo(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
         //finaliza o traço
@@ -84,8 +136,21 @@ const DrawingCanvas = () => {
       case "circle":
         drawCircle(e);
         break;
+      case "triangle":
+        drawTriangle(e);
+        break;
     }
   };
+  const saveImage = () => {
+    const link = document.createElement("a"); //cria elemento
+    link.download = `${Date.now}.jpg`;
+    link.href = canvas.toDataURL();
+    link.click(); //qnd clicar fará o download da img
+  };
+  const slider = (e) => {
+    setBrushWidth(e.target.value);
+  };
+
   useEffect(() => {
     const stopDraw = () => setIsDrawing(false);
     window.addEventListener("mouseup", stopDraw);
@@ -93,6 +158,30 @@ const DrawingCanvas = () => {
     return () => {
       window.addEventListener("mouseup", stopDraw);
     };
+  }, []);
+  useEffect(() => {
+    if (!colorsRef) return;
+    const colors = colorsRef.current.querySelectorAll(".btn-color");
+    const handleClick = (e) => {
+      const colorsSelected = colorsRef.current.querySelectorAll(
+        ".btn-color.selected"
+      );
+      colorsSelected.forEach((btn) => {
+        btn.classList.remove("selected");
+      });
+      e.currentTarget.classList.add("selected");
+
+      //setColor(e.currentTarget.id);
+
+      setColor(
+        window
+          .getComputedStyle(e.currentTarget)
+          .getPropertyValue("background-color")
+      );
+    };
+    colors.forEach((btn) => {
+      btn.addEventListener("click", handleClick);
+    });
   }, []);
   useEffect(() => {
     if (!toolsRef.current) return;
@@ -161,7 +250,7 @@ const DrawingCanvas = () => {
             Opções
           </label>
           <ul className="options">
-            <li className="option" id="brush">
+            <li className="option active" id="brush">
               <span>
                 <RiBrushAiLine />
                 Pincel
@@ -174,20 +263,28 @@ const DrawingCanvas = () => {
               </span>
             </li>
             <li>
-              <input type="range" id="size-slider" className="option" />
+              <input
+                type="range"
+                id="size-slider"
+                onChange={slider}
+                value={brushWidth}
+                min={1}
+                max={30}
+              />
             </li>
           </ul>
         </div>
-        <div className="colors">
+        <div className="colors" ref={colorsRef}>
           <label htmlFor="" className="tittle">
             Cores
           </label>
           <ul className="options">
-            <li className="option" id="white"></li>
-            <li className="option active" id="black"></li>
-            <li className="option" id="red"></li>
-            <li className="option" id="green"></li>
-            <li className="option" id="blue"></li>
+            <li className="btn-color" id="white"></li>
+            <li className="btn-color selected" id="black"></li>
+            <li className="btn-color" id="red"></li>
+            <li className="btn-color" id="green"></li>
+            <li className="btn-color" id="yellow"></li>
+            <li className="btn-color" id="blue"></li>
           </ul>
         </div>
         <div className="buttons">
@@ -195,7 +292,7 @@ const DrawingCanvas = () => {
             <PiBroomBold />
             Limpar
           </button>
-          <button className="save-img">
+          <button className="save-img" onClick={saveImage}>
             <FaRegImages />
             Salvar Imagem
           </button>

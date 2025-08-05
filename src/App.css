@@ -83,30 +83,33 @@ body {
   flex-direction: row;
   gap: 0.5rem;
 }
-.colors .options .option {
+.colors .options .btn-color {
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 50%;
   transition: 0.3s ease-in;
 }
-.colors .options .option:first-child {
+.colors .options .btn-color:first-child {
   background-color: #fff;
   border: solid black 0.1rem;
   box-sizing: border-box;
 }
-.colors .options .option:nth-child(2) {
+.colors .options .btn-color:nth-child(2) {
   background-color: #000;
 }
-.colors .options .option:nth-child(3) {
+.colors .options .btn-color:nth-child(3) {
   background-color: red;
 }
-.colors .options .option:nth-child(4) {
+.colors .options .btn-color:nth-child(4) {
   background-color: green;
 }
-.colors .options .option:last-child {
+.colors .options .btn-color:nth-child(5) {
+  background-color: yellow;
+}
+.colors .options .btn-color:last-child {
   background-color: #17b0ed;
 }
-.colors .options .option.active {
+.colors .options .btn-color.selected {
   scale: 1.2;
 }
 .option.active {
