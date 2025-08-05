@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import "../App.css";
+// import de icons
 import { RiRectangleLine } from "react-icons/ri";
 import { FaRegCircle } from "react-icons/fa";
 import { TbTriangle } from "react-icons/tb";
@@ -9,7 +10,7 @@ import { PiBroomBold } from "react-icons/pi";
 import { FaRegImages } from "react-icons/fa6";
 
 const DrawingCanvas = () => {
-  //acessa o elemento canvas na DOM
+  //todos os useState utilizados
   const [isDrawing, setIsDrawing] = useState(false);
   const canvasRef = useRef(null);
   const [selectedTool, setSelectedTool] = useState("brush");
@@ -23,13 +24,15 @@ const DrawingCanvas = () => {
   const toolsRef = useRef(null);
   const colorsRef = useRef(null);
   const [brushWidth, setBrushWidth] = useState(5);
-
+//mantém o background do canvas branco
   const setCanvasBackground = () => {
+    //verifica se o ctx e o canvas existem antes de rodar a função
     if (!ctx || !canvas) return;
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = color;
   };
+  //verifica se a checkbox está clicada
   const handleCheckedBoxChange = (e) => {
     setIsChecked(e.target.checked);
   };
@@ -47,7 +50,9 @@ const DrawingCanvas = () => {
     }
   }, [ctx, canvas]);
   const drawClean = () => {
+    //verifica se o ctx existe
     if (!ctx) return;
+    //limpa o  canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     setCanvasBackground();
   };
@@ -57,7 +62,7 @@ const DrawingCanvas = () => {
 
     const width = currentX - prevMouseX;
     const height = currentY - prevMouseY;
-    //se ele vem preenchido ou só a borda
+    //verifica se ele vem preenchido ou só a borda
     if (!isChecked) {
       ctx.strokeRect(prevMouseX, prevMouseY, width, height);
     } else {
@@ -66,14 +71,17 @@ const DrawingCanvas = () => {
   };
   const drawCircle = (e) => {
     ctx.beginPath();
+
     let radius = Math.sqrt(
       Math.pow(prevMouseX - e.nativeEvent.offsetX, 2) +
         Math.pow(prevMouseY - e.nativeEvent.offsetY, 2)
     );
+    //desenha o circulo
     ctx.arc(prevMouseX, prevMouseY, radius, 0, 2 * Math.PI);
     isChecked ? ctx.fill() : ctx.stroke(); //se ele vem preenchido ou só a borda
   };
   const drawTriangle = (e) => {
+     //verifica se o ctx existe
     if (!ctx) return;
 
     const mouseX = e.nativeEvent.offsetX;
@@ -150,7 +158,7 @@ const DrawingCanvas = () => {
   const slider = (e) => {
     setBrushWidth(e.target.value);
   };
-
+//se o usuario tirar o dedo do mouse para o desenho
   useEffect(() => {
     const stopDraw = () => setIsDrawing(false);
     window.addEventListener("mouseup", stopDraw);
@@ -162,6 +170,7 @@ const DrawingCanvas = () => {
   useEffect(() => {
     if (!colorsRef) return;
     const colors = colorsRef.current.querySelectorAll(".btn-color");
+    //
     const handleClick = (e) => {
       const colorsSelected = colorsRef.current.querySelectorAll(
         ".btn-color.selected"
@@ -171,8 +180,7 @@ const DrawingCanvas = () => {
       });
       e.currentTarget.classList.add("selected");
 
-      //setColor(e.currentTarget.id);
-
+      // seta o valor da cor igual a do botão selecionado
       setColor(
         window
           .getComputedStyle(e.currentTarget)
@@ -187,7 +195,7 @@ const DrawingCanvas = () => {
     if (!toolsRef.current) return;
 
     const buttons = toolsRef.current.querySelectorAll(".option");
-
+// seleciona qual tool está ativa no momento
     const handleClick = (e) => {
       const buttonsActive = toolsRef.current.querySelectorAll(".option.active");
       buttonsActive.forEach((btn) => {
@@ -197,7 +205,7 @@ const DrawingCanvas = () => {
 
       setSelectedTool(e.currentTarget.id);
     };
-
+//coloca a fução de clique nos tools
     buttons.forEach((btn) => {
       btn.addEventListener("click", handleClick);
     });
